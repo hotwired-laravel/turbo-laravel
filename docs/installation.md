@@ -23,4 +23,4 @@ This will add the Turbo.js dependency to your `package.json` file when you're us
 
 Note: Turbo used to work with Livewire, but the bridges stopped working somewhere around Livewire v3. There's an open issue to investigate Livewire v3 compatibility. If you're into Livewire and would love to use Turbo in a Livewire app (maybe you want to augment your Livewire & Turbo app with Hotwire Native or something like that), you're welcome to check out the issue and try to bring compatibility back.
 
-If you want application scaffolding like Laravel Breeze or Laravel Jetstream, check out Turbo Breeze, our fork of Breeze that sets up a fresh Laravel app using Stimulus, Importmaps, TailwindCSS (via the CLI), and Turbo.
+If you want application scaffolding for a fresh Laravel app, check out the [Hotwire Starter Kit](https://github.com/hotwired-laravel/hotwire-starter-kit).
