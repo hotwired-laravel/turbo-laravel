@@ -7,23 +7,23 @@ order: 8
 
 # Broadcasting Turbo Streams
 
-So far, we've seen how we may generate Turbo Streams to either add it to our Blade views or return them from controllers after a form submission over HTTP. In addition to that, we may also broadcast model changes over WebSockets (or [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)).
+So far, we've seen how to generate Turbo Streams, either to add them to our Blade views or to return them from controllers after a form submission over HTTP. In addition to that, we may also broadcast model changes over WebSockets (or [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)).
 
-It's important to mention that this is an optional feature of Turbo and Turbo Laravel. **You don't have to use Turbo Streams Broadcasting if you don't have the need for it** in order to use Turbo.
+It's important to mention that this is an optional feature of Turbo and Turbo Laravel. **You don't have to use Turbo Streams Broadcasting in order to use Turbo** if you don't need it.
 
-We can make our model changes generate Turbo Streams. Yes, the exact same Turbo Streams tags we're used to. Remember, "HTML over the wire." Turbo Streams Broadcasting use [Laravel Echo](https://github.com/laravel/echo) and [Laravel's Broadcasting](https://laravel.com/docs/broadcasting) component.
+We can make our model changes generate Turbo Streams. Yes, the exact same Turbo Streams tags we're used to. Remember, "HTML over the wire." Turbo Streams Broadcasting uses [Laravel Echo](https://github.com/laravel/echo) and [Laravel's Broadcasting](https://laravel.com/docs/broadcasting) component.
 
-Broadcasts are usually triggered after a form submission. You may still return Turbo Streams over HTTP to the user that triggered the form submission, and only send the Turbo Stream Broadcasting to _other_ users. This way, the user making the change will have an instant feedback compared to having to wait for the broadcasting over WebSockets, which may involve queue workers.
+Broadcasts are usually triggered after a form submission. You may still return Turbo Streams over HTTP to the user that triggered the form submission, and only send the Turbo Stream Broadcasting to _other_ users. This way, the user making the change gets instant feedback instead of having to wait for the broadcast over WebSockets, which may involve queue workers.
 
 ## Configuration
 
-Broadcasting Turbo Streams relies heavily on [Laravel's Broadcasting](https://laravel.com/docs/broadcasting)  component. This means you need to configure Laravel Echo in the frontend and either [Laravel Reverb](https://reverb.laravel.com/) or a paid service like [Pusher](https://pusher.com/).
+Broadcasting Turbo Streams relies heavily on [Laravel's Broadcasting](https://laravel.com/docs/broadcasting) component. This means you need to configure Laravel Echo in the frontend and either [Laravel Reverb](https://reverb.laravel.com/) or a paid service like [Pusher](https://pusher.com/).
 
 ## Listening to Broadcasts
 
 Turbo Laravel will publish a custom HTML tag to your application's `resources/js/elements` folder. This tag is called `<turbo-echo-stream-source>` (see [here](https://github.com/hotwired-laravel/turbo-laravel/blob/main/stubs/resources/js/elements/turbo-echo-stream-tag.js)).
 
-You may add this tag to any Blade view passing the channel you want to listen to and users will start receiving Turbo Stream Broadcasts right away:
+You may add this tag to any Blade view, passing the channel you want to listen to, and users will start receiving Turbo Stream Broadcasts right away:
 
 ```blade
 <turbo-echo-stream-source
@@ -31,13 +31,13 @@ You may add this tag to any Blade view passing the channel you want to listen to
 />
 ```
 
-For convenience, you may prefer using the `<x-turbo::stream-from>` Blade component that ships with Turbo Laravel (it requires that you have a custom element named `<turbo-echo-stream-source>` available, since that's the tag this component will render in HTML). You may pass the model as the `source` prop to it, it will figure out the channel name for that specific model using [Laravel's conventions](https://laravel.com/docs/broadcasting#model-broadcasting-conventions):
+For convenience, you may prefer using the `<x-turbo::stream-from>` Blade component that ships with Turbo Laravel (it requires that you have a custom element named `<turbo-echo-stream-source>` available, since that's the tag this component will render in HTML). You may pass the model as the `source` prop, and it will figure out the channel name for that specific model using [Laravel's conventions](https://laravel.com/docs/broadcasting#model-broadcasting-conventions):
 
 ```blade
 <x-turbo::stream-from :source="$post" />
 ```
 
-By default, it expects a private channel, so it must be used in a page where users are already authenticated. You may control the channel type in the tag with a `type` attribute.
+By default, it expects a private channel, so it must be used on a page where users are already authenticated. You may control the channel type in the tag with a `type` attribute.
 
 ```blade
 <x-turbo::stream-from :source="$post" type="public" />
@@ -59,7 +59,7 @@ You may want to read the [Laravel Broadcasting](https://laravel.com/docs/broadca
 
 ## Broadcasting Model Changes
 
-To be broadcast model changes for a particular, you must add the `Broadcasts` trait to your models:
+To broadcast changes for a particular model, you must add the `Broadcasts` trait to it:
 
 ```php
 use HotwiredLaravel\TurboLaravel\Models\Broadcasts;
@@ -86,7 +86,7 @@ Route::post('posts/{post}/comments', function (Post $post) {
 });
 ```
 
-Here are the methods now available to your model:
+Here are the methods now available on your model:
 
 ```php
 $comment->broadcastAppend();
@@ -99,7 +99,7 @@ $comment->broadcastRemove();
 $comment->broadcastRefresh();
 ```
 
-These methods will assume you want to broadcast to your model's channel. In this case, it would broadcast the Turbo Streams to a private channel named `App.Models.Comments.{id}`.
+These methods will assume you want to broadcast to your model's channel. In this case, it would broadcast the Turbo Streams to a private channel named `App.Models.Comment.{id}`.
 
 Additionally, you may send these broadcasts to any other model's channel:
 
@@ -118,7 +118,7 @@ These `broadcastXTo()` methods accept either a model, an instance of the [`Chann
 
 When it receives a model, it will guess the channel name using Laravel's [Broadcasting channel naming convention](https://laravel.com/docs/broadcasting#model-broadcasting-conventions).
 
-All of these broadcasting methods return an instance of the `PendingBroadcast` class that will only dispatch the broadcasting job when that pending object is being garbage collected. Which means you may make changes to this pending broadcast by chaining on the returned object:
+All of these broadcasting methods return an instance of the `PendingBroadcast` class, which will only dispatch the broadcasting job when the pending object is garbage collected. This means you may make changes to the pending broadcast by chaining on the returned object:
 
 ```php
 $comment->broadcastAppend()
@@ -131,7 +131,7 @@ $comment->broadcastAppend()
     ->later(); // Don't send it now, dispatch a job to send in background instead...
 ```
 
-You may want to hook these broadcasts from your [model's events](https://laravel.com/docs/eloquent#events) to trigger Turbo Stream broadcasts whenever your models are changed in any context:
+You may want to hook these broadcasts into your [model's events](https://laravel.com/docs/eloquent#events) to trigger Turbo Stream broadcasts whenever your models are changed in any context:
 
 ```php
 class Comment extends Model
@@ -155,7 +155,7 @@ class Comment extends Model
 }
 ```
 
-For convenience, instead of adding all these lines to achieve this set of broadcasting, you may add a `$broadcasts = true` property to your model class. This property instructs the `Brodcasts` trait to automatically hook the model Turbo Stream broadcasts on the correct events:
+For convenience, instead of adding all these lines to achieve this set of broadcasting, you may add a `$broadcasts = true` property to your model class. This property instructs the `Broadcasts` trait to automatically hook the model Turbo Stream broadcasts on the correct events:
 
 ```php
 class Comment extends Model
@@ -166,7 +166,7 @@ class Comment extends Model
 }
 ```
 
-This achieves almost the same set of Broadcasts as the previous example, with a few nuanced differences. First, by default, it will broadcast an `append` Turbo Stream on newly created models. You may want to use `prepend` instead. You may do that by changing the `$broadcasts` property to be a configuration array instead of a boolean `true`, then set the `insertsBy` key to `prepend`:
+This achieves almost the same set of broadcasts as the previous example, with a few nuanced differences. First, by default, it will broadcast an `append` Turbo Stream for newly created models. If you want to use `prepend` instead, you may do so by changing the `$broadcasts` property to be a configuration array instead of a boolean `true`, then set the `insertsBy` key to `prepend`:
 
 ```php
 class Comment extends Model
@@ -179,7 +179,7 @@ class Comment extends Model
 }
 ```
 
-When using the `$broadcasts` property, the Turbo Stream broadcasts will be sent to the current model's channel. However, since the channels use the model's ID as per the naming convention, no one will ever be able to listen on that channel before the model is created. For that reason, Turbo Stream broadcasts of newly created models will be sent to a private channel using the model's plural name instead. You may also configure which `stream` name this specific Turbo Stream should be sent to by setting the `stream` key on the `$broadcasts` property:
+When using the `$broadcasts` property, the Turbo Stream broadcasts will be sent to the current model's channel. However, since the channel names include the model's ID as per the naming convention, no one would be able to listen on that channel before the model is created. For that reason, Turbo Stream broadcasts of newly created models will be sent to a private channel using the model's plural name instead. You may also configure which `stream` name this specific Turbo Stream should be sent to by setting the `stream` key on the `$broadcasts` property:
 
 ```php
 class Comment extends Model
@@ -193,9 +193,9 @@ class Comment extends Model
 }
 ```
 
-This will send the Turbo Stream broadcast to private channel called `my-comments` when a new comment is created.
+This will send the Turbo Stream broadcast to a private channel called `my-comments` when a new comment is created.
 
-Alternatively, you may also set a `$broadcastsTo` property with either a string with the name of the relationship to be used to resolve the channel, or an array of relationships if you want to send the broadcast to multiple related model's channels:
+Alternatively, you may set a `$broadcastsTo` property to either a string with the name of the relationship used to resolve the channel, or an array of relationships if you want to send the broadcast to multiple related models' channels:
 
 ```php
 class Comment extends Model
@@ -244,11 +244,11 @@ class Comment extends Model
 }
 ```
 
-Having a `$broadcastsTo` property or implementing the `broadcastsTo()` method in your model will have precedence over the `stream` key of the `$broadcasts` property.
+Having a `$broadcastsTo` property or implementing the `broadcastsTo()` method in your model will take precedence over the `stream` key of the `$broadcasts` property.
 
 ## Broadcasting Page Refreshes
 
-Similar to the `$broadcasts` property, you may want to automatically configure page refresh broadcasts on a modal. You may use the `$broadcastsRefreshes` property for that:
+Similar to the `$broadcasts` property, you may want to automatically configure page refresh broadcasts on a model. You may use the `$broadcastsRefreshes` property for that:
 
 ```php
 use Illuminate\Broadcasting\Channel;
@@ -307,9 +307,9 @@ class Comment extends Model
 }
 ```
 
-This will send page refreshes broadcasts to the related `Post` model channel.
+This will send page refresh broadcasts to the related `Post` model's channel.
 
-Alternatively, you may specific a `broadcastsRefreshesTo` method instead of a property:
+Alternatively, you may define a `broadcastsRefreshesTo()` method instead of a property:
 
 ```php
 use Illuminate\Broadcasting\Channel;
@@ -336,13 +336,13 @@ From this method, you may return an instance of an Eloquent model, a string repr
 
 ## Broadcasting Turbo Streams to Other Users Only
 
-As mentioned earlier, you may want to feed the current user with Turbo Streams using HTTP requests and only send the broadcasts to other users. You may achieve that by chaining on the pending broadcast object that returns from all `broadcastX` methods:
+As mentioned earlier, you may want to feed the current user with Turbo Streams using HTTP requests and only send the broadcasts to other users. You may achieve that by chaining on the pending broadcast object returned from all `broadcastX` methods:
 
 ```php
 $comment->broadcastAppendTo($post)->toOthers();
 ```
 
-Alternatively, you may use the Turbo Facade like so to configure a scope where all broadcast Turbo Streams triggered inside of it will be sent to other users only:
+Alternatively, you may use the Turbo Facade to configure a scope where all Turbo Stream broadcasts triggered inside it will be sent to other users only:
 
 ```php
 use HotwiredLaravel\TurboLaravel\Facades\Turbo;
@@ -352,7 +352,7 @@ Turbo::broadcastToOthers(function () {
 });
 ```
 
-If you always want to send broadcasts to other users excluding the current user from receiving broadcasts, you may call the `broadcastToOthers` without passing a closure to it somewhere globally like a middleware or the `AppServiceProvider::boot()` method:
+If you always want to exclude the current user from receiving broadcasts, you may call the `broadcastToOthers()` method without a Closure somewhere global, like a middleware or the `AppServiceProvider::boot()` method:
 
 ```php
 <?php
@@ -371,7 +371,7 @@ class AppServiceProvider extends ServiceProvider
 }
 ```
 
-This only applies to broadcasts generated in an HTTP request, because this relies on having the `X-Socket-ID` header in the request, which Laravel Echo sets automatically. Any broadcast generate from a queue worker, for instance, will always be broadcast to all users listening on the broadcast channels.
+This only applies to broadcasts generated in an HTTP request, because this relies on having the `X-Socket-ID` header in the request, which Laravel Echo sets automatically. Any broadcast generated from a queue worker, for instance, will always be sent to all users listening on the broadcast channels.
 
 ## Handmade Broadcasts
 
@@ -398,7 +398,7 @@ TurboStream::broadcastRemove();
 TurboStream::broadcastRefresh();
 ```
 
-All of these methods, except the `broadcastRemove()` and `broadcastRefresh`, accept a `$content` parameter that may be a View instance, an instance of the `HtmlString` class, or a simple string:
+All of these methods, except `broadcastRemove()` and `broadcastRefresh()`, accept a `$content` parameter that may be a View instance, an instance of the `HtmlString` class, or a simple string:
 
 ```php
 // Passing a view instance as content...
@@ -445,7 +445,7 @@ TurboStream::broadcastAppend('Hello World')
     ->toPresenceChannel('user.123');
 ```
 
-Using the `broadcastAction()` will allow you to broadcast any custom Turbo Stream action, so you're not limited to the default ones when using this approach:
+The `broadcastAction()` method allows you to broadcast any custom Turbo Stream action, so you're not limited to the default ones when using this approach:
 
 ```php
 TurboStream::broadcastAction('scroll_to', target: 'todo_123');
@@ -453,7 +453,7 @@ TurboStream::broadcastAction('scroll_to', target: 'todo_123');
 
 ## Handmade Broadcasting Using The `turbo_stream()` Response Builder
 
-One more alternative to broadcasting Turbo Streams is to call the `broadcastTo()` method on the returned object of the `turbo_stream()` function:
+One more alternative for broadcasting Turbo Streams is to call the `broadcastTo()` method on the object returned by the `turbo_stream()` function:
 
 ```php
 turbo_stream()
@@ -461,7 +461,7 @@ turbo_stream()
     ->broadcastTo('general');
 ```
 
-This will tap on the `PendingTurboStreamResponse` and create a `PendingBroadcast` from it. It's important to note that this will return the same `PendingTurboStreamResponse`, not the `PendingBroadcast`. If you want to configure the `PendingBroadcast` that will be generated, you must do that before calling the `broadcastTo()` method, but you may also pass a `Closure` as the second parameter:
+This will tap on the `PendingTurboStreamResponse` and create a `PendingBroadcast` from it. It's important to note that this returns the same `PendingTurboStreamResponse`, not the `PendingBroadcast`. If you want to configure the generated `PendingBroadcast`, you may pass a `Closure` as the second parameter:
 
 ```php
 turbo_stream()
@@ -469,7 +469,7 @@ turbo_stream()
     ->broadcastTo('general', fn ($broadcast) => $broadcast->toOthers());
 ```
 
-The first argument must be either a string, an Eloquent model, or an instance of the `Illuminate\Broadcasting\Channel` class as the channel:
+The first argument is the channel, which must be either a string, an Eloquent model, or an instance of the `Illuminate\Broadcasting\Channel` class:
 
 ```php
 turbo_stream($comment)
@@ -482,7 +482,7 @@ Similarly to using the Facade, you may also want to broadcast to private or pres
 // Broadcast to private channels...
 turbo_stream()
     ->append('notifications', 'Hello World')
-    ->broadcastToPrivateChannel('user.123', fn ($broadcast) => $broadcast->toOthers())
+    ->broadcastToPrivateChannel('user.123', fn ($broadcast) => $broadcast->toOthers());
 
 // Broadcast to presence channels...
 turbo_stream()

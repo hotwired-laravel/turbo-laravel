@@ -11,4 +11,4 @@ If you ever encounter an issue with the package, look here first for documented 
 
 ## Fixing Laravel's Previous URL Issue
 
-Visits from Turbo Frames will hit your application and Laravel by default keeps track of previously visited URLs to be used with helpers like `url()->previous()`, for instance. This might be confusing because chances are that you wouldn't want to redirect users to the URL of the most recent Turbo Frame that hit your app. So, to avoid storing Turbo Frames visits as Laravel's previous URL, head to the [issue](https://github.com/hotwired-laravel/turbo-laravel/issues/60#issuecomment-1123142591) where a solution was discussed.
+Turbo Frame visits hit your application just like regular visits, and by default Laravel keeps track of previously visited URLs for helpers like `url()->previous()`. This can be confusing, since you probably don't want to redirect users to the URL of the most recent Turbo Frame request. To avoid storing Turbo Frame visits as Laravel's previous URL, see the [issue](https://github.com/hotwired-laravel/turbo-laravel/issues/60#issuecomment-1123142591) where a solution was discussed.

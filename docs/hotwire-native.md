@@ -7,11 +7,11 @@ order: 11
 
 # Hotwire Native
 
-Hotwire also has a [mobile side](https://native.hotwired.dev/) and Turbo Laravel provides some helpers to help integrating with that.
+Hotwire also has a [mobile side](https://native.hotwired.dev/) and Turbo Laravel provides some helpers to make integrating with it easier.
 
 Turbo visits made by a Hotwire Native client should send a custom `User-Agent` header. Using that header, we can detect in the backend that a request is coming from a Hotwire Native client instead of a regular web browser.
 
-This is useful if you want to customize the behavior a little bit different based on that information. For instance, you may want to include some elements for mobile users, like a mobile-only CSS stylesheet, for instance. To do so, you may use the `@hotwirenative` Blade directive in your Blade views:
+This is useful if you want to customize the behavior slightly based on that information. For instance, you may want to include some elements only for mobile users, like a mobile-only CSS stylesheet. To do so, you may use the `@hotwirenative` Blade directive in your Blade views:
 
 ```blade
 @hotwirenative
@@ -19,7 +19,7 @@ This is useful if you want to customize the behavior a little bit different base
 @endhotwirenative
 ```
 
-Alternatively, you may want to include some elements only if the client requesting it is _NOT_ a Hotwire Native client using the `@unlesshotwirenative` Blade helpers:
+Alternatively, you may want to include some elements only if the client requesting it is _NOT_ a Hotwire Native client using the `@unlesshotwirenative` Blade directive:
 
 ```blade
 @unlesshotwirenative
@@ -47,11 +47,11 @@ if (Turbo::isHotwireNativeVisit()) {
 
 ## Interacting With Hotwire Native Navigation
 
-Hotwire Native will hook into Turbo's visits so it displays them on mobile mimicking the mobile way of stacking screens instead of just replace elements on the same screen. This helps the native feel of our hybrid app.
+Hotwire Native hooks into Turbo's visits and displays them by stacking screens the way mobile apps do, instead of just replacing elements on the same screen. This helps our hybrid app feel native.
 
-However, sometimes we may need to customize the behavior of form request handler to avoid a weird screen jumping effect happening on the mobile client. Instead of regular redirects, we can send some signals by redirecting to specific routes that are detected by the Hotwire Native client.
+However, sometimes we may need to customize the behavior of form request handlers to avoid a weird screen-jumping effect on the mobile client. Instead of regular redirects, we can send some signals by redirecting to specific routes that are detected by the Hotwire Native client.
 
-For instance, if a form submission request came from a Hotwire Native client, the form was probably rendered on a native modal, which is not part of the screen stack, so we can just tell Turbo to `refresh` the current screen it has on stack instead. There are 3 signals we can send to the Hotwire Native client:
+For instance, if a form submission request came from a Hotwire Native client, the form was probably rendered on a native modal, which is not part of the screen stack, so we can tell Turbo to `refresh` the current screen on the stack instead. There are 3 signals we can send to the Hotwire Native client:
 
 | Signal | Route| Description|
 |---|---|---|
@@ -59,9 +59,9 @@ For instance, if a form submission request came from a Hotwire Native client, th
 | `resume` | `/resume_historical_location` | Stay on the current screen as is |
 | `refresh`| `/refresh_historical_location` | Stay on the current screen but refresh |
 
-Sending these signals is a matter of detecting if the request came from a Hotwire Native client and, if so, redirect the user to these signal URLs instead. The Hotwire Native client should detect the redirect was from one of these special routes and trigger the desired behavior.
+Sending these signals is a matter of detecting if the request came from a Hotwire Native client and, if so, redirecting the user to one of these signal URLs instead. The Hotwire Native client should detect that the redirect points to one of these special routes and trigger the desired behavior.
 
-You may use the `InteractsWithHotwireNativeNavigation` trait on your controllers to achieve this behavior and fallback to a regular redirect if the request wasn't from a Hotwire Native client:
+You may use the `InteractsWithHotwireNativeNavigation` trait on your controllers to achieve this behavior and fall back to a regular redirect if the request wasn't from a Hotwire Native client:
 
 ```php
 use HotwiredLaravel\TurboLaravel\Http\Controllers\Concerns\InteractsWithHotwireNativeNavigation;
@@ -81,7 +81,7 @@ class TraysController extends Controller
 
 In this example, when the request to create trays comes from a Hotwire Native client, we're going to redirect to the `/recede_historical_location` URL instead of the `trays.show` route. However, if the request was made from your web app, we're going to redirect the client to the `trays.show` route.
 
-There are a couple of redirect helpers available:
+There are several redirect helpers available:
 
 ```php
 $this->recedeOrRedirectTo(string $url);
@@ -92,7 +92,7 @@ $this->resumeOrRedirectBack(string $fallbackUrl, array $options = []);
 $this->refreshOrRedirectBack(string $fallbackUrl, array $options = []);
 ```
 
-It's common to flash messages using the `->with()` method of the Redirect response in Laravel. However, since a Hotwire Native request will never actually redirect somewhere where the flash message will be rendered, the behavior of the `->with()` method was slightly modified too.
+It's common to flash messages using the `->with()` method of the Redirect response in Laravel. However, since a Hotwire Native request will never actually redirect to a page where the flash message would be rendered, the behavior of the `->with()` method was slightly modified as well.
 
 If you're setting flash messages like this after a form submission:
 
@@ -123,7 +123,7 @@ In the Hotwire Native client, you should be able to intercept these redirects, r
 
 If the request wasn't from a Hotwire Native client, the message would be flashed into the session as normal, and the client would receive a redirect to the `trays.show` route in this case.
 
-If you don't want these routes enabled, feel free to disable them by commenting out the feature on your `config/turbo-laravel.php` file (make sure the Turbo Laravel configs are published):
+If you don't want these routes enabled, feel free to disable them by commenting out the feature in your `config/turbo-laravel.php` file (make sure the Turbo Laravel configs are published):
 
 ```php
 return [
